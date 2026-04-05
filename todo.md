@@ -44,14 +44,14 @@
 
 **Goal:** Initialize DevSync in a Node.js project
 
-* [ ] Validate Node project (`package.json` exists)
-* [ ] Create `.devsync/` directory
-* [ ] Generate `config.json`
-* [ ] Create or update `.gitignore`:
+* [+] Validate Node project (`package.json` exists)
+* [+] Create `.devsync/` directory
+* [+] Generate `config.json`
+* [+] Create or update `.gitignore`:
 
-  * [ ] Ignore `.env`
-  * [ ] Ignore `.devsync/env.enc`
-* [ ] Generate `.env.example` (if `.env` exists)
+  * [+] Ignore `.env`
+  * [+] Ignore `.devsync/env.enc`
+* [+] Generate `.env.example` (if `.env` exists)
 * [ ] Handle re-initialization case
 * [ ] Print next-step guidance
 

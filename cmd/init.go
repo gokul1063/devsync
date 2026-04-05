@@ -1,7 +1,10 @@
 package cmd
 
-import "fmt"
+import (
+	"devsync/internal/initcmd"
+)
+
 
 func Init(args []string) {
-	fmt.Println("Running devsync init")
+	initcmd.Run()
 }
