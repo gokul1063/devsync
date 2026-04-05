@@ -2,6 +2,6 @@ package cmd
 
 import "fmt"
 
-func Init() {
+func Init(args []string) {
 	fmt.Println("Running devsync init")
 }

@@ -2,6 +2,6 @@ package cmd
 
 import "fmt"
 
-func SealEnv() {
+func SealEnv(args []string) {
 	fmt.Println("Running devsync seal-env")
 }

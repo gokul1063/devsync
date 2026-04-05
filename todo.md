@@ -35,8 +35,8 @@
   * [+] `/cmd`
   * [+] `/internal`
   * [+] `/pkg`
-* [ ] Basic argument parsing
-* [ ] Ensure extensibility for future commands
+* [+] Basic argument parsing
+* [+] Ensure extensibility for future commands
 
 ---
 
