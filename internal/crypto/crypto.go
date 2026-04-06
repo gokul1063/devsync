@@ -7,11 +7,14 @@ import (
 	"os"
 	"syscall"
 	"fmt"
+	"strings"
 
 	"golang.org/x/term"
 	"golang.org/x/crypto/chacha20poly1305"
 	"golang.org/x/crypto/scrypt"
 )
+
+var sessionPassword string
 
 type EncryptedData struct {
 	Salt       string `json:"salt"`
@@ -156,18 +159,25 @@ func UnsealEnv() {
 }
 
 func getPasswordWithRetry(confirm bool) string {
+	// ✅ reuse password if already entered
+	if sessionPassword != "" {
+		return sessionPassword
+	}
+
 	maxTries := 3
 
 	for i := 0; i < maxTries; i++ {
 		if confirm {
 			pwd, ok := readPasswordConfirm()
 			if ok {
+				sessionPassword = pwd
 				return pwd
 			}
 		} else {
 			fmt.Print("Enter password: ")
 			pwd := readPassword()
 			if pwd != "" {
+				sessionPassword = pwd
 				return pwd
 			}
 		}
@@ -178,3 +188,172 @@ func getPasswordWithRetry(confirm bool) string {
 	fmt.Println("Max attempts reached")
 	return ""
 }
+
+
+func encryptFile(inputPath, outputPath string) {
+	data, err := os.ReadFile(inputPath)
+	if err != nil {
+		fmt.Println("File not found:", inputPath)
+		return
+	}
+
+	password := getPasswordWithRetry(true)
+	if password == "" {
+		return
+	}
+
+	salt := make([]byte, 16)
+	rand.Read(salt)
+
+	key, err := scrypt.Key([]byte(password), salt, 1<<15, 8, 1, 32)
+	if err != nil {
+		fmt.Println("Key derivation failed")
+		return
+	}
+
+	aead, err := chacha20poly1305.New(key)
+	if err != nil {
+		fmt.Println("Cipher creation failed")
+		return
+	}
+
+	nonce := make([]byte, aead.NonceSize())
+	rand.Read(nonce)
+
+	ciphertext := aead.Seal(nil, nonce, data, nil)
+
+	enc := EncryptedData{
+		Salt:       base64.StdEncoding.EncodeToString(salt),
+		Nonce:      base64.StdEncoding.EncodeToString(nonce),
+		Ciphertext: base64.StdEncoding.EncodeToString(ciphertext),
+	}
+
+	file, err := os.Create(outputPath)
+	if err != nil {
+		fmt.Println("Failed to write:", outputPath)
+		return
+	}
+	defer file.Close()
+
+	json.NewEncoder(file).Encode(enc)
+
+	// 🔥 DELETE original file AFTER encryption
+	err = os.Remove(inputPath)
+	if err != nil {
+		fmt.Println("Warning: failed to delete original:", inputPath)
+	}
+
+	fmt.Println("Encrypted:", inputPath)
+}
+
+
+func decryptFile(inputPath, outputPath string) {
+	data, err := os.ReadFile(inputPath)
+	if err != nil {
+		fmt.Println("Encrypted file not found:", inputPath)
+		return
+	}
+
+	var enc EncryptedData
+	json.Unmarshal(data, &enc)
+
+	salt, _ := base64.StdEncoding.DecodeString(enc.Salt)
+	nonce, _ := base64.StdEncoding.DecodeString(enc.Nonce)
+	ciphertext, _ := base64.StdEncoding.DecodeString(enc.Ciphertext)
+
+	password := getPasswordWithRetry(false)
+	if password == "" {
+		return
+	}
+
+	key, err := scrypt.Key([]byte(password), salt, 1<<15, 8, 1, 32)
+	if err != nil {
+		fmt.Println("Key derivation failed")
+		return
+	}
+
+	aead, err := chacha20poly1305.New(key)
+	if err != nil {
+		fmt.Println("Cipher error")
+		return
+	}
+
+	plaintext, err := aead.Open(nil, nonce, ciphertext, nil)
+	if err != nil {
+		fmt.Println("Decryption failed")
+		return
+	}
+
+	err = os.WriteFile(outputPath, plaintext, 0644)
+	if err != nil {
+		fmt.Println("Failed to write:", outputPath)
+		return
+	}
+
+	// 🔥 DELETE encrypted file after successful decrypt
+	err = os.Remove(inputPath)
+	if err != nil {
+		fmt.Println("Warning: failed to delete encrypted file:", inputPath)
+	}
+
+	fmt.Println("Decrypted:", outputPath)
+}
+
+
+func SealAll() {
+	files := map[string]string{
+		".env":                         ".devsync/env.enc",
+		".devsync/runtime.json":       ".devsync/runtime.enc",
+		".devsync/bin-manifest.json":  ".devsync/bin-manifest.enc",
+		".devsync/config.json":        ".devsync/config.enc",
+		".devsync/meta.json":          ".devsync/meta.enc",
+	}
+
+	for in, out := range files {
+		encryptFile(in, out)
+	}
+}
+
+func UnsealAll() {
+	files := map[string]string{
+		".devsync/env.enc":            ".env",
+		".devsync/runtime.enc":        ".devsync/runtime.json",
+		".devsync/bin-manifest.enc":   ".devsync/bin-manifest.json",
+		".devsync/config.enc":         ".devsync/config.json",
+		".devsync/meta.enc":           ".devsync/meta.json",
+	}
+
+	for in, out := range files {
+		decryptFile(in, out)
+	}
+}
+
+func SealBins() {
+	files, err := os.ReadDir(".devsync/bin")
+	if err != nil {
+		return
+	}
+
+	for _, f := range files {
+		in := ".devsync/bin/" + f.Name()
+		out := ".devsync/bin/" + f.Name() + ".enc"
+		encryptFile(in, out)
+	}
+}
+
+func UnsealBins() {
+	files, err := os.ReadDir(".devsync/bin")
+	if err != nil {
+		return
+	}
+
+	for _, f := range files {
+		if strings.HasSuffix(f.Name(), ".enc") {
+			in := ".devsync/bin/" + f.Name()
+			out := ".devsync/bin/" + strings.TrimSuffix(f.Name(), ".enc")
+			decryptFile(in, out)
+		}
+	}
+}
+
+

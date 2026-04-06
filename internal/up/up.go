@@ -1,44 +1,40 @@
 package up
 
 import (
+	"devsync/internal/bins"
+	"devsync/internal/crypto"
 	"devsync/internal/utils"
 	"os"
 	"os/exec"
-	"devsync/internal/crypto"
-	"devsync/internal/bins"
 )
 
 func Run(args []string) {
 	noUnseal := false
 
-	// Parse flags
+	// flags parsing
 	for _, arg := range args {
 		if arg == "--no-unseal" {
 			noUnseal = true
 		}
 	}
 
-	// 1. Check .devsync exists
+	// 1. .devsync exists ?
 	if _, err := os.Stat(".devsync"); os.IsNotExist(err) {
 		utils.Info("DevSync not initialized. Run 'devsync init' first.")
 		return
 	}
 
-	// 2. Check runtime.json
+	// 2. check runtime.json 
 	if _, err := os.Stat(".devsync/runtime.json"); os.IsNotExist(err) {
-		utils.Info("No runtime found. Run 'devsync capture' first.")
-		return
+		utils.Warn("No runtime.json found. Continuing...")
 	}
 
-	// 3. Install dependencies
+	// 3. install dependencies.. 
 	utils.Info("Installing dependencies...")
 
 	cmd := exec.Command("npm", "install")
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
-
-	// restore custom binaries
-	bins.Restore()
 
 	err := cmd.Run()
 	if err != nil {
@@ -48,21 +44,19 @@ func Run(args []string) {
 
 	utils.Info("Dependencies installed")
 
-	// 4. Handle env restoration
+	// 4. Handle decryption
 	if noUnseal {
-		utils.Warn("Skipping environment restoration (--no-unseal)")
+		utils.Warn("Skipping decryption (--no-unseal)")
 		utils.Info("DevSync setup complete")
 		return
 	}
 
-	if _, err := os.Stat(".devsync/env.enc"); os.IsNotExist(err) {
-		utils.Warn("No encrypted environment found. Skipping .env setup.")
-		utils.Info("DevSync setup complete")
-		return
-	}
+	utils.Info("Decrypting project files...")
 
-	utils.Info("Restoring environment variables...")
-	crypto.UnsealEnv()
+	crypto.UnsealAll()
+	crypto.UnsealBins()
+
+	bins.Restore()
 
 	utils.Info("DevSync setup complete")
 }
