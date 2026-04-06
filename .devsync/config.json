@@ -1,0 +1,6 @@
+{
+  "autoUnseal": true,
+  "language": "node",
+  "projectName": "devsync",
+  "version": "0.1"
+}

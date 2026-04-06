@@ -1,7 +1,7 @@
 package cmd
 
-import "fmt"
+import "devsync/internal/capture"
 
 func Capture(args []string) {
-	fmt.Println("Running devsync capture")
+	capture.Run()
 }

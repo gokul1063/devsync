@@ -1,0 +1,9 @@
+{
+  "node": {
+    "version": "unknown"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "nodemon": "^3.0.3"
+  }
+}
