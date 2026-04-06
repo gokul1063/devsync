@@ -5,19 +5,36 @@ import (
 	"os"
 
 	"devsync/cmd"
+	"devsync/internal/help"
+	"devsync/internal/version"
 )
 
 func main() {
 	if len(os.Args) < 2 {
-		fmt.Println("Usage: devsync <command> [options]")
+		help.ShowMainHelp()
 		return
 	}
 
 	command := os.Args[1]
-	// flags and options 
-	args := os.Args[2:] 
+	args := os.Args[2:]
+
+	// Handle global help
+	if command == "help" {
+		help.ShowMainHelp()
+		return
+	}
+
+	// Handle --help flag
+	for _, arg := range args {
+		if arg == "--help" {
+			help.ShowCommandHelp(command)
+			return
+		}
+	}
 
 	switch command {
+	case "version":
+		version.Show()
 	case "init":
 		cmd.Init(args)
 	case "capture":
@@ -28,7 +45,6 @@ func main() {
 		cmd.SealEnv(args)
 	default:
 		fmt.Println("Unknown command:", command)
+		help.ShowMainHelp()
 	}
 }
- 
-

@@ -6,29 +6,36 @@ import (
 	"path/filepath"
 	"strings"
 	"time"
+
 	"devsync/internal/utils"
 )
 
 func Run() {
-	// 1. Validate Node project
-	if !utils.IsGitRepo() {
-		utils.Warn("Not a Git repository. It is recommended to use DevSync inside a Git repo.")
-
+	// 0. Re-init check
+	if _, err := os.Stat(".devsync"); err == nil {
+		utils.Warn("DevSync already initialized")
+		return
 	}
 
+	// 1. Git check
+	if !utils.IsGitRepo() {
+		utils.Warn("Not a Git repository. It is recommended to use DevSync inside a Git repo.")
+	}
+
+	// 2. Validate Node project
 	if _, err := os.Stat("package.json"); os.IsNotExist(err) {
 		utils.Error("Not a Node.js project (package.json missing)")
 		return
 	}
 
-	// 2. Create .devsync directory
+	// 3. Create .devsync directory
 	err := os.Mkdir(".devsync", 0755)
-	if err != nil && !os.IsExist(err) {
-		utils.Error("Error creating .devsync:", err)
+	if err != nil {
+		utils.Error("Failed to create .devsync directory")
 		return
 	}
 
-	// 3. Create config.json
+	// 4. Create config.json
 	config := map[string]interface{}{
 		"projectName": getProjectName(),
 		"language":    "node",
@@ -38,7 +45,7 @@ func Run() {
 
 	writeJSON(".devsync/config.json", config)
 
-	// 4. Create meta.json
+	// 5. Create meta.json
 	meta := map[string]interface{}{
 		"createdAt":      time.Now().Format(time.RFC3339),
 		"devsyncVersion": "0.1",
@@ -46,10 +53,10 @@ func Run() {
 
 	writeJSON(".devsync/meta.json", meta)
 
-	// 5. Update .gitignore
+	// 6. Update .gitignore
 	updateGitignore()
 
-	// 6. Generate .env.example
+	// 7. Generate .env.example
 	generateEnvExample()
 
 	utils.Info("DevSync initialized")
@@ -64,14 +71,18 @@ func getProjectName() string {
 func writeJSON(path string, data interface{}) {
 	file, err := os.Create(path)
 	if err != nil {
-		utils.Error("Error writing", path)
+		utils.Error("Failed to create " + path)
 		return
 	}
 	defer file.Close()
 
 	encoder := json.NewEncoder(file)
 	encoder.SetIndent("", "  ")
-	encoder.Encode(data)
+
+	err = encoder.Encode(data)
+	if err != nil {
+		utils.Error("Failed to write " + path)
+	}
 }
 
 func updateGitignore() {
@@ -109,15 +120,30 @@ func containsLine(content, line string) bool {
 	return false
 }
 
-func splitLines(s string) []string {
-	return strings.Split(s, "\n")
-}
-
-func indexOf(s string, ch byte) int {
-	for i := 0; i < len(s); i++ {
-		if s[i] == ch {
-			return i
-		}
+func generateEnvExample() {
+	data, err := os.ReadFile(".env")
+	if err != nil {
+		return
 	}
-	return -1
+
+	lines := strings.Split(string(data), "\n")
+	output := ""
+
+	for _, line := range lines {
+		if len(line) == 0 || line[0] == '#' {
+			continue
+		}
+
+		key := line
+		if i := strings.Index(line, "="); i != -1 {
+			key = line[:i]
+		}
+
+		output += key + "=\n"
+	}
+
+	err = os.WriteFile(".env.example", []byte(output), 0644)
+	if err != nil {
+		utils.Error("Failed to write .env.example")
+	}
 }

@@ -115,10 +115,10 @@
 
 **Goal:** Seamless workflow with Git
 
-* [ ] Ensure `.devsync/` is tracked
-* [ ] Ensure `.env` is ignored
-* [ ] Validate project consistency before operations
-* [ ] Suggest `devsync up` after clone (CLI message)
+* [+] Ensure `.devsync/` is tracked
+* [+] Ensure `.env` is ignored
+* [+] Validate project consistency before operations
+* [+] Suggest `devsync up` after clone (CLI message)
 
 ---
 
@@ -137,20 +137,20 @@
 
 **Goal:** Improve developer experience
 
-* [ ] Validate `.env.example` against `.env`
-* [ ] Warn for missing environment variables
-* [ ] Improve CLI UX messages
+* [+] Validate `.env.example` against `.env`
+* [+] Warn for missing environment variables
+* [+] Improve CLI UX messages
 
 ---
 
 ## V1 Success Criteria
 
-* [ ] `devsync init` works on any Node project
-* [ ] `devsync capture` generates accurate runtime snapshot
-* [ ] `devsync up` sets up project in one command
-* [ ] `.env` is securely encrypted and restored
-* [ ] No global environment pollution
-* [ ] Tool is stable and predictable
+* [+] `devsync init` works on any Node project
+* [+] `devsync capture` generates accurate runtime snapshot
+* [+] `devsync up` sets up project in one command
+* [+] `.env` is securely encrypted and restored
+* [+] No global environment pollution
+* [+] Tool is stable and predictable
 
 ---
 

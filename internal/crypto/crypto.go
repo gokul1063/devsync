@@ -1,13 +1,14 @@
 package crypto
 
 import (
-	"bufio"
 	"crypto/rand"
 	"encoding/base64"
 	"encoding/json"
-	"fmt"
 	"os"
+	"syscall"
+	"fmt"
 
+	"golang.org/x/term"
 	"golang.org/x/crypto/chacha20poly1305"
 	"golang.org/x/crypto/scrypt"
 )
@@ -75,11 +76,17 @@ func SealEnv() {
 	fmt.Println("Environment encrypted successfully")
 }
 
+
 func readPassword() string {
-	reader := bufio.NewReader(os.Stdin)
-	password, _ := reader.ReadString('\n')
-	return password[:len(password)-1]
+	bytePassword, err := term.ReadPassword(int(syscall.Stdin))
+	fmt.Println()
+	if err != nil {
+		fmt.Println("Error reading password")
+		return ""
+	}
+	return string(bytePassword)
 }
+
 
 func UnsealEnv() {
 	data, err := os.ReadFile(".devsync/env.enc")
