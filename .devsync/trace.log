@@ -1,0 +1,16 @@
+154364 execve("/usr/local/bin/npm", ["npm", "run", "dev"], 0x7ffcc75b4f80 /* 61 vars */) = 0
+154364 execve("/snap/bin/node", ["node", "/usr/local/bin/npm", "run", "dev"], 0x7ffd3a771e78 /* 61 vars */) = -1 ENOENT (No such file or directory)
+154364 execve("/home/coder/.local/bin/node", ["node", "/usr/local/bin/npm", "run", "dev"], 0x7ffd3a771e78 /* 61 vars */) = -1 ENOENT (No such file or directory)
+154364 execve("/home/coder/flutter/bin/node", ["node", "/usr/local/bin/npm", "run", "dev"], 0x7ffd3a771e78 /* 61 vars */) = -1 ENOENT (No such file or directory)
+154364 execve("/usr/local/bin/node", ["node", "/usr/local/bin/npm", "run", "dev"], 0x7ffd3a771e78 /* 61 vars */) = 0
+154371 +++ exited with 0 +++
+154374 +++ exited with 0 +++
+154373 +++ exited with 0 +++
+154372 +++ exited with 0 +++
+154369 +++ exited with 0 +++
+154368 +++ exited with 0 +++
+154367 +++ exited with 0 +++
+154366 +++ exited with 0 +++
+154365 +++ exited with 0 +++
+154370 +++ exited with 254 +++
+154364 +++ exited with 254 +++

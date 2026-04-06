@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"devsync/internal/crypto"
+	"devsync/internal/bins"
 )
 
 func Run(args []string) {
@@ -35,6 +36,9 @@ func Run(args []string) {
 	cmd := exec.Command("npm", "install")
 	cmd.Stdout = os.Stdout
 	cmd.Stderr = os.Stderr
+
+	// restore custom binaries
+	bins.Restore()
 
 	err := cmd.Run()
 	if err != nil {
