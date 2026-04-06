@@ -43,6 +43,14 @@ func main() {
 		cmd.Up(args)
 	case "seal-env":
 		cmd.SealEnv(args)
+	case "record":
+		cmd.Record(args)
+	case "analyze":
+		cmd.Analyze(args)
+	case "capture-bins":
+		cmd.CaptureBins(args)
+	case "shell":
+		cmd.Shell(args)
 	default:
 		fmt.Println("Unknown command:", command)
 		help.ShowMainHelp()
