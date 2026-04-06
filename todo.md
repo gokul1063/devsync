@@ -52,8 +52,8 @@
   * [+] Ignore `.env`
   * [+] Ignore `.devsync/env.enc`
 * [+] Generate `.env.example` (if `.env` exists)
-* [ ] Handle re-initialization case
-* [ ] Print next-step guidance
+* [+] Handle re-initialization case
+* [+] Print next-step guidance
 
 ---
 
@@ -61,11 +61,11 @@
 
 **Goal:** Snapshot project dependencies
 
-* [ ] Parse `package.json`
-* [ ] Parse `package-lock.json` (if present)
-* [ ] Extract dependencies
-* [ ] Detect Node version (optional)
-* [ ] Generate `.devsync/runtime.json`
+* [+] Parse `package.json`
+* [+] Parse `package-lock.json` (if present)
+* [+] Extract dependencies
+* [+] Detect Node version (optional)
+* [+] Generate `.devsync/runtime.json`
 
 ---
 
@@ -73,15 +73,15 @@
 
 **Goal:** Recreate working environment
 
-* [ ] Read `runtime.json`
-* [ ] Validate Node installation
-* [ ] Run dependency installation (`npm install`)
-* [ ] Handle `.env`:
+* [+] Read `runtime.json`
+* [+] Validate Node installation
+* [+] Run dependency installation (`npm install`)
+* [+] Handle `.env`:
 
-  * [ ] Auto unseal by default
-  * [ ] Support `--no-unseal` flag
-* [ ] Provide clear error messages
-* [ ] Ensure idempotent behavior
+  * [+] Auto unseal by default
+  * [+] Support `--no-unseal` flag
+* [+] Provide clear error messages
+* [+] Ensure idempotent behavior
 
 ---
 
@@ -89,13 +89,13 @@
 
 **Goal:** Encrypt sensitive environment variables
 
-* [ ] Read `.env`
-* [ ] Derive key from password
-* [ ] Encrypt using ChaCha20-Poly1305
-* [ ] Store encrypted file as `.devsync/env.enc`
-* [ ] Store salt and nonce
-* [ ] Add `.env` to `.gitignore`
-* [ ] Implement decryption flow (used in `up`)
+* [+] Read `.env`
+* [+] Derive key from password
+* [+] Encrypt using ChaCha20-Poly1305
+* [+] Store encrypted file as `.devsync/env.enc`
+* [+] Store salt and nonce
+* [+] Add `.env` to `.gitignore`
+* [+] Implement decryption flow (used in `up`)
 
 ---
 
@@ -103,11 +103,11 @@
 
 **Goal:** Improve reliability and debugging
 
-* [ ] Handle missing files gracefully
-* [ ] Validate JSON formats
-* [ ] Detect missing dependencies
-* [ ] Provide clear CLI error messages
-* [ ] Avoid silent failures
+* [+] Handle missing files gracefully
+* [+] Validate JSON formats
+* [+] Detect missing dependencies
+* [+] Provide clear CLI error messages
+* [+] Avoid silent failures
 
 ---
 

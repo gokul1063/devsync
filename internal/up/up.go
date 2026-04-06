@@ -1,14 +1,16 @@
 package up
 
 import (
-	"fmt"
+	"devsync/internal/utils"
 	"os"
 	"os/exec"
+	"devsync/internal/crypto"
 )
 
 func Run(args []string) {
 	noUnseal := false
 
+	// Parse flags
 	for _, arg := range args {
 		if arg == "--no-unseal" {
 			noUnseal = true
@@ -17,18 +19,18 @@ func Run(args []string) {
 
 	// 1. Check .devsync exists
 	if _, err := os.Stat(".devsync"); os.IsNotExist(err) {
-		fmt.Println("DevSync not initialized. Run 'devsync init' first.")
+		utils.Info("DevSync not initialized. Run 'devsync init' first.")
 		return
 	}
 
 	// 2. Check runtime.json
 	if _, err := os.Stat(".devsync/runtime.json"); os.IsNotExist(err) {
-		fmt.Println("No runtime found. Run 'devsync capture' first.")
+		utils.Info("No runtime found. Run 'devsync capture' first.")
 		return
 	}
 
 	// 3. Install dependencies
-	fmt.Println("Installing dependencies...")
+	utils.Info("Installing dependencies...")
 
 	cmd := exec.Command("npm", "install")
 	cmd.Stdout = os.Stdout
@@ -36,26 +38,27 @@ func Run(args []string) {
 
 	err := cmd.Run()
 	if err != nil {
-		fmt.Println("Failed to install dependencies")
+		utils.Warn("Failed to install dependencies")
 		return
 	}
 
-	fmt.Println("Dependencies installed")
+	utils.Info("Dependencies installed")
 
 	// 4. Handle env restoration
 	if noUnseal {
-		fmt.Println("Skipping environment restoration (--no-unseal)")
+		utils.Warn("Skipping environment restoration (--no-unseal)")
+		utils.Info("DevSync setup complete")
 		return
 	}
 
 	if _, err := os.Stat(".devsync/env.enc"); os.IsNotExist(err) {
-		fmt.Println("No encrypted environment found. Skipping .env setup.")
+		utils.Warn("No encrypted environment found. Skipping .env setup.")
+		utils.Info("DevSync setup complete")
 		return
 	}
 
-	// Call decrypt (we implement in Phase 5)
-	fmt.Println("Restoring environment variables...")
-	fmt.Println("Note: Decryption not implemented yet")
+	utils.Info("Restoring environment variables...")
+	crypto.UnsealEnv()
 
-	fmt.Println("DevSync setup complete")
+	utils.Info("DevSync setup complete")
 }

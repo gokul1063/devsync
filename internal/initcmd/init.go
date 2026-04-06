@@ -2,24 +2,29 @@ package initcmd
 
 import (
 	"encoding/json"
-	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"time"
+	"devsync/internal/utils"
 )
 
 func Run() {
 	// 1. Validate Node project
+	if !utils.IsGitRepo() {
+		utils.Warn("Not a Git repository. It is recommended to use DevSync inside a Git repo.")
+
+	}
+
 	if _, err := os.Stat("package.json"); os.IsNotExist(err) {
-		fmt.Println("Not a Node.js project (package.json missing)")
+		utils.Error("Not a Node.js project (package.json missing)")
 		return
 	}
 
 	// 2. Create .devsync directory
 	err := os.Mkdir(".devsync", 0755)
 	if err != nil && !os.IsExist(err) {
-		fmt.Println("Error creating .devsync:", err)
+		utils.Error("Error creating .devsync:", err)
 		return
 	}
 
@@ -47,8 +52,8 @@ func Run() {
 	// 6. Generate .env.example
 	generateEnvExample()
 
-	fmt.Println("DevSync initialized")
-	fmt.Println("Next step: devsync capture")
+	utils.Info("DevSync initialized")
+	utils.Info("Next step: devsync capture")
 }
 
 func getProjectName() string {
@@ -59,7 +64,7 @@ func getProjectName() string {
 func writeJSON(path string, data interface{}) {
 	file, err := os.Create(path)
 	if err != nil {
-		fmt.Println("Error writing", path)
+		utils.Error("Error writing", path)
 		return
 	}
 	defer file.Close()
@@ -70,39 +75,38 @@ func writeJSON(path string, data interface{}) {
 }
 
 func updateGitignore() {
-	content := "\n.env\n.devsync/env.enc\n"
+	existing := ""
+
+	data, err := os.ReadFile(".gitignore")
+	if err == nil {
+		existing = string(data)
+	}
+
+	toAdd := []string{
+		".env",
+	}
 
 	file, err := os.OpenFile(".gitignore", os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
 	if err != nil {
-		fmt.Println("Error updating .gitignore")
+		utils.Error("Error updating .gitignore")
 		return
 	}
 	defer file.Close()
 
-	file.WriteString(content)
+	for _, entry := range toAdd {
+		if !containsLine(existing, entry) {
+			file.WriteString(entry + "\n")
+		}
+	}
 }
 
-func generateEnvExample() {
-	data, err := os.ReadFile(".env")
-	if err != nil {
-		return
-	}
-
-	lines := string(data)
-	output := ""
-
-	for _, line := range splitLines(lines) {
-		if len(line) == 0 || line[0] == '#' {
-			continue
+func containsLine(content, line string) bool {
+	for _, l := range strings.Split(content, "\n") {
+		if strings.TrimSpace(l) == line {
+			return true
 		}
-		key := line
-		if i := indexOf(line, '='); i != -1 {
-			key = line[:i]
-		}
-		output += key + "=\n"
 	}
-
-	os.WriteFile(".env.example", []byte(output), 0644)
+	return false
 }
 
 func splitLines(s string) []string {

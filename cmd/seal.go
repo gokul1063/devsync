@@ -1,7 +1,7 @@
 package cmd
 
-import "fmt"
+import "devsync/internal/crypto"
 
 func SealEnv(args []string) {
-	fmt.Println("Running devsync seal-env")
+	crypto.SealEnv()
 }
