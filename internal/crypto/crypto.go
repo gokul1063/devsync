@@ -28,8 +28,10 @@ func SealEnv() {
 	}
 
 	// 2. Read password
-	fmt.Print("Enter password: ")
-	password := readPassword()
+	password := getPasswordWithRetry(true)
+	if password == "" {
+		return
+	}
 
 	// 3. Generate salt
 	salt := make([]byte, 16)
@@ -76,7 +78,6 @@ func SealEnv() {
 	fmt.Println("Environment encrypted successfully")
 }
 
-
 func readPassword() string {
 	bytePassword, err := term.ReadPassword(int(syscall.Stdin))
 	fmt.Println()
@@ -85,6 +86,25 @@ func readPassword() string {
 		return ""
 	}
 	return string(bytePassword)
+}
+
+func readPasswordConfirm() (string, bool) {
+	fmt.Print("Enter password: ")
+	p1 := readPassword()
+
+	fmt.Print("Re-enter password: ")
+	p2 := readPassword()
+
+	if p1 == "" || p2 == "" {
+		return "", false
+	}
+
+	if p1 != p2 {
+		fmt.Println("Passwords do not match")
+		return "", false
+	}
+
+	return p1, true
 }
 
 
@@ -104,9 +124,10 @@ func UnsealEnv() {
 	ciphertext, _ := base64.StdEncoding.DecodeString(enc.Ciphertext)
 
 	// Password
-	fmt.Print("Enter password: ")
-	password := readPassword()
-
+	password := getPasswordWithRetry(false)
+	if password == "" {
+		return
+	}
 	// Derive key
 	key, err := scrypt.Key([]byte(password), salt, 1<<15, 8, 1, 32)
 	if err != nil {
@@ -132,4 +153,28 @@ func UnsealEnv() {
 	os.WriteFile(".env", plaintext, 0644)
 
 	fmt.Println(".env restored successfully")
+}
+
+func getPasswordWithRetry(confirm bool) string {
+	maxTries := 3
+
+	for i := 0; i < maxTries; i++ {
+		if confirm {
+			pwd, ok := readPasswordConfirm()
+			if ok {
+				return pwd
+			}
+		} else {
+			fmt.Print("Enter password: ")
+			pwd := readPassword()
+			if pwd != "" {
+				return pwd
+			}
+		}
+
+		fmt.Printf("Attempt %d/%d failed\n", i+1, maxTries)
+	}
+
+	fmt.Println("Max attempts reached")
+	return ""
 }
